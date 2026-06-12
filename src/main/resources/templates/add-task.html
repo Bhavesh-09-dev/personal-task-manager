@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Task – Personal Task Manager</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f0f2f5;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+            letter-spacing: 0.5px;
+        }
+
+        .form-card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-card .card-header {
+            border-radius: 16px 16px 0 0 !important;
+            padding: 1.2rem 1.5rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #495057;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            padding: 0.6rem 1rem;
+            border: 1.5px solid #dee2e6;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.12);
+        }
+
+        .btn-save {
+            border-radius: 10px;
+            padding: 0.55rem 1.8rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .btn-cancel {
+            border-radius: 10px;
+            padding: 0.55rem 1.8rem;
+            font-size: 0.95rem;
+        }
+
+        .char-counter {
+            font-size: 0.75rem;
+            color: #adb5bd;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ======================== NAVBAR ======================== -->
+<nav class="navbar navbar-dark bg-dark shadow-sm">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="bi bi-check2-square me-2"></i>Personal Task Manager
+        </a>
+        <a href="/" class="btn btn-outline-light btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+        </a>
+    </div>
+</nav>
+
+<!-- ======================== MAIN CONTENT ======================== -->
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+
+            <!-- Page heading -->
+            <h4 class="fw-bold text-dark mb-4 text-center">
+                <i class="bi bi-plus-circle me-2 text-primary"></i>Add New Task
+            </h4>
+
+            <!-- Form Card -->
+            <div class="card form-card">
+
+                <div class="card-header bg-dark text-white">
+                    <h6 class="mb-0 fw-semibold">
+                        <i class="bi bi-pencil-square me-2"></i>Task Details
+                    </h6>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <!--
+                        Thymeleaf form binding:
+                        th:action="/save-task" → POST request goes to /save-task
+                        th:object="${task}"    → binds form fields to the Task object
+                    -->
+                    <form th:action="@{/save-task}" th:object="${task}" method="post">
+
+                        <!-- Task Title Field -->
+                        <div class="mb-4">
+                            <label for="title" class="form-label">
+                                Task Title <span class="text-danger">*</span>
+                            </label>
+                            <input type="text"
+                                   id="title"
+                                   th:field="*{title}"
+                                   class="form-control"
+                                   placeholder="e.g. Complete homework, Buy groceries..."
+                                   required
+                                   maxlength="150"
+                                   autocomplete="off"/>
+                            <div class="form-text text-muted mt-1">
+                                Give your task a short, clear name.
+                            </div>
+                        </div>
+
+                        <!-- Task Description Field -->
+                        <div class="mb-4">
+                            <label for="description" class="form-label">
+                                Description <span class="text-muted fw-normal">(optional)</span>
+                            </label>
+                            <textarea id="description"
+                                      th:field="*{description}"
+                                      class="form-control"
+                                      placeholder="Add any extra notes or details here..."
+                                      rows="4"
+                                      maxlength="500"
+                                      oninput="updateCounter(this)"></textarea>
+                            <div class="d-flex justify-content-between mt-1">
+                                <span class="form-text text-muted">Optional – provide more context.</span>
+                                <span class="char-counter" id="charCount">0 / 500</span>
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex gap-2 justify-content-end mt-2">
+                            <a href="/" class="btn btn-outline-secondary btn-cancel">
+                                <i class="bi bi-x-lg me-1"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-dark btn-save">
+                                <i class="bi bi-save me-1"></i>Save Task
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+            <!-- END Form Card -->
+
+            <!-- Tip box -->
+            <div class="alert alert-info mt-4 border-0 rounded-3" role="alert" style="font-size:0.87rem;">
+                <i class="bi bi-lightbulb me-2"></i>
+                <strong>Tip:</strong> New tasks are automatically set to <strong>Pending</strong>.
+                You can mark them as completed from the dashboard.
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- END MAIN CONTENT -->
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Update character counter for description textarea
+    function updateCounter(textarea) {
+        const counter = document.getElementById('charCount');
+        counter.textContent = textarea.value.length + ' / 500';
+    }
+</script>
+
+</body>
+</html>
